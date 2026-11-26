@@ -124,8 +124,8 @@ body {
 }
 
 .top-brand-thumb {
-  width: 68px;
-  height: 38px;
+  width: 60px;
+  height: 34px;
   border-radius: 8px;
   object-fit: cover;
   object-position: center 40%;
@@ -135,7 +135,7 @@ body {
 
 .wordmark {
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: 1rem;
   letter-spacing: -0.02em;
   white-space: nowrap;
   line-height: 1;
@@ -200,6 +200,28 @@ body {
   justify-content: space-between;
   gap: 8px;
   margin-top: 4px;
+}
+
+.subrow-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pin-subrow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .corridor-pill {
