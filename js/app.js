@@ -1151,17 +1151,10 @@ function updateInstallUI() {
   }
 }
 
-function triggerAppDownload() {
-  if (isStandaloneApp()) {
-    showToast('Routes Kenya is already installed as an app.');
-    return;
-  }
-  openOverlay('install-app-modal');
-}
-
 function wireInstallEvents() {
-  document.getElementById('home-install-btn')?.addEventListener('click', triggerAppDownload);
-  document.getElementById('settings-install-btn')?.addEventListener('click', triggerAppDownload);
+  const notifyDownload = () => showToast('Downloading Routes-Kenya.apk…');
+  document.getElementById('install-app-card')?.addEventListener('click', notifyDownload);
+  document.getElementById('settings-install-btn')?.addEventListener('click', notifyDownload);
 }
 
 function registerServiceWorker() {
