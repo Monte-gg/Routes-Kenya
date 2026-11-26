@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Routes Kenya — Find your stage. Know your fare.</title>
+  <meta name="description" content="Routes Kenya: mobile-first Kenyan commuter stage, fare & route finder with Waiyaki Way verified routes and Kenya-wide distance fare estimates." />
+  <meta name="theme-color" content="#F26522" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="./assets/logo-routes-kenya.jpg" />
+  <link rel="apple-touch-icon" href="./assets/logo-routes-kenya.jpg" />
+
+  <!-- Apply saved theme before first paint so theme survives reloads without flash -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('rk_theme');
+        if (!raw) {
+          var s = JSON.parse(localStorage.getItem('rk_settings') || '{}');
+          raw = s.theme || 'light';
+        }
+        var effective = raw === 'system'
+          ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : (raw === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', effective);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Free Leaflet CSS (CDN) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar (3a) -->
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <button type="button" class="brand-link" id="brand-home-btn" aria-label="Routes Kenya Home">
+          <img src="./assets/logo-routes-kenya.jpg" alt="Routes Kenya buses" class="top-brand-thumb" />
+          <span class="wordmark">
+            <span class="wordmark-routes">Routes</span><span class="wordmark-kenya"> Kenya</span>
+          </span>
+        </button>
+
+        <div class="top-bar-actions">
+          <button type="button" class="icon-btn" id="open-pin-route-btn" aria-label="Pin Route & Find Vehicles" title="Pin Route / Find Vehicles">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s-7-6.2-7-12a7 7 0 1 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="open-notifications-btn" aria-label="Notifications" title="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="unread-badge" id="notif-unread-badge" hidden>0</span>
+          </button>
+          <button type="button" class="icon-btn" id="open-settings-btn" aria-label="Settings" title="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="open-about-btn" aria-label="Coverage & About" title="About Routes Kenya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="top-bar-subrow">
+        <span class="corridor-pill">All 47 Counties · Kenya-Wide</span>
+        <span class="online-badge" id="online-status-badge">Online</span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ==================== SCREEN 1: HOME & SEARCH ==================== -->
+      <section class="app-screen" id="screen-search">
+        <!-- 3b. Hero Banner -->
+        <div class="hero-banner">
+          <img src="./assets/logo-routes-kenya.jpg" alt="Routes Kenya matatu and bus" class="hero-img" />
+          <div class="hero-caption">
+            <span class="hero-tagline">Find your stage. Know your fare.</span>
+          </div>
+        </div>
+
+        <!-- 3c. Search Card -->
+        <form class="card search-card" id="search-form" autocomplete="off">
+          <div class="search-inputs-wrap">
+            <div class="field-group autocomplete-wrap">
+              <label for="search-from" class="field-label">From</label>
+              <input
+                type="text"
+                id="search-from"
+                class="text-input"
+                placeholder="Stage or any Kenyan town (e.g. Rungiri, Ruiru)"
+                required
+              />
+              <div class="ac-dropdown" id="ac-from" hidden></div>
+            </div>
+
+            <button type="button" class="swap-btn" id="swap-btn" aria-label="Swap From and To" title="Swap From and To">
+              ⇅
+            </button>
+
+            <div class="field-group autocomplete-wrap">
+              <label for="search-to" class="field-label">To</label>
+              <input
+                type="text"
+                id="search-to"
+                class="text-input"
+                placeholder="Destination (e.g. CBD – Odeon, Thika)"
+                required
+              />
+              <div class="ac-dropdown" id="ac-to" hidden></div>
+            </div>
+          </div>
+
+          <div class="condition-block">
+            <span class="field-label">Transport Mode</span>
+            <div class="segmented-control" role="group" aria-label="Transport mode">
+              <button type="button" class="seg-btn active" data-vehicle-mode="all">All</button>
+              <button type="button" class="seg-btn" data-vehicle-mode="matatu">Matatu / Bus</button>
+              <button type="button" class="seg-btn" data-vehicle-mode="boda">Boda Boda</button>
+            </div>
+          </div>
+
+          <div class="condition-block">
+            <span class="field-label">Travel Condition</span>
+            <div class="segmented-control" role="group" aria-label="Travel condition">
+              <button type="button" class="seg-btn active" data-condition="offPeak">Off-Peak</button>
+              <button type="button" class="seg-btn" data-condition="peak">Peak</button>
+              <button type="button" class="seg-btn" data-condition="rain">Rain / Night</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="find-matatu-btn">
+            Find Matatu / Boda
+          </button>
+        </form>
+
+        <!-- 3d. Quick Chips, County Browser & Recent Searches -->
+        <div class="home-chips-section">
+          <h2 class="section-heading">Popular Trips</h2>
+          <div class="chips-scroll" id="quick-chips"></div>
+        </div>
+
+        <!-- Live Market Fare Pulse (Hikes & Falls) -->
+        <div class="card fare-pulse-card" id="fare-pulse-card">
+          <div class="fare-pulse-head">
+            <div>
+              <span class="field-label">Live Market Fares</span>
+              <strong id="fare-pulse-status" class="fare-pulse-status">Normal (0%)</strong>
+            </div>
+            <span class="meta-badge badge-neutral" id="fare-pulse-badge">Following current rates</span>
+          </div>
+          <div class="fare-pulse-controls" role="group" aria-label="Live fare hike or drop">
+            <button type="button" class="chip-btn" data-market-preset="-15">Price Drop (-15%)</button>
+            <button type="button" class="chip-btn active" data-market-preset="0">Normal (0%)</button>
+            <button type="button" class="chip-btn" data-market-preset="20">Price Hike (+20%)</button>
+          </div>
+        </div>
+
+        <!-- Pin Route / Live Vehicle Finder Banner -->
+        <div class="card pin-route-banner">
+          <div class="pin-banner-text">
+            <strong>Pin Route · Find Vehicles</strong>
+            <p class="muted">See live matatus &amp; boda bodas pinned on the map, or drop a pin where you spotted one.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="home-open-pin-route">Open Map</button>
+        </div>
+
+        <div class="card county-browser-card">
+          <div class="county-browser-head">
+            <h2 class="section-heading">Explore All 47 Counties</h2>
+            <span class="meta-badge badge-verified">47 Counties · 60+ Saccos</span>
+          </div>
+          <div class="county-browser-controls">
+            <select id="home-county-select" class="text-input" aria-label="Choose a Kenyan county">
+              <option value="">Select any Kenyan county…</option>
+            </select>
+            <div class="county-quick-actions" id="county-quick-actions" hidden>
+              <button type="button" class="btn btn-secondary btn-sm" id="county-set-from">Set as From</button>
+              <button type="button" class="btn btn-primary btn-sm" id="county-set-to">Set as To</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-chips-section" id="recent-searches-wrap" hidden>
+          <h2 class="section-heading">Recent Searches</h2>
+          <div class="chips-scroll" id="recent-searches"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: ROUTE RESULTS ==================== -->
+      <section class="app-screen" id="screen-results" hidden>
+        <div class="screen-header">
+          <button type="button" class="back-btn" id="results-back-btn" aria-label="Back to search">← Back</button>
+          <div class="screen-header-text">
+            <h1 class="screen-title" id="results-route-title">Route Results</h1>
+            <p class="muted screen-sub" id="results-summary">Finding routes…</p>
+          </div>
+          <button type="button" class="icon-btn swap-mini-btn" id="results-swap-btn" aria-label="Swap trip direction" title="Swap direction">⇅</button>
+        </div>
+
+        <div class="segmented-control results-cond-bar" role="group" aria-label="Travel condition">
+          <button type="button" class="seg-btn active" data-condition="offPeak">Off-Peak</button>
+          <button type="button" class="seg-btn" data-condition="peak">Peak</button>
+          <button type="button" class="seg-btn" data-condition="rain">Rain / Night</button>
+        </div>
+
+        <!-- 4a. Filter & Sort Bar -->
+        <div class="filter-bar">
+          <div class="filter-chips">
+            <button type="button" class="chip-btn active" data-filter-mode="all">All</button>
+            <button type="button" class="chip-btn" data-filter-mode="matatu">Matatu</button>
+            <button type="button" class="chip-btn" data-filter-mode="boda">Boda Boda</button>
+            <button type="button" class="chip-btn" data-filter-mode="direct">Direct</button>
+            <button type="button" class="chip-btn" data-filter-mode="cheapest">Cheapest</button>
+          </div>
+          <select id="results-sacco-filter" class="sacco-select" aria-label="Filter by Sacco">
+            <option value="all">All Saccos</option>
+          </select>
+        </div>
+
+        <!-- 4b / 4c. Route Cards List or Empty State -->
+        <div class="results-list" id="results-list"></div>
+      </section>
+
+      <!-- ==================== SCREEN 3: ROUTE DETAIL & MAP ==================== -->
+      <section class="app-screen detail-screen" id="screen-detail" hidden>
+        <div class="screen-header">
+          <button type="button" class="back-btn" id="detail-back-btn" aria-label="Back">← Back</button>
+          <div class="screen-header-text">
+            <h1 class="screen-title">Route &amp; Stage Details</h1>
+          </div>
+        </div>
+
+        <div id="detail-content"></div>
+
+        <!-- 5d. Sticky Action Bar -->
+        <div class="detail-sticky-bar">
+          <button type="button" class="sticky-action-btn" id="detail-confirm-btn">
+            <span>Confirm</span>
+          </button>
+          <button type="button" class="sticky-action-btn primary-action" id="detail-update-btn">
+            <span>Update</span>
+          </button>
+          <button type="button" class="sticky-action-btn" id="detail-save-btn">
+            <span>Save</span>
+          </button>
+          <button type="button" class="sticky-action-btn wa-action" id="detail-whatsapp-btn">
+            <span>WhatsApp</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: SAVED COMMUTES ==================== -->
+      <section class="app-screen" id="screen-saved" hidden>
+        <div class="screen-header">
+          <div class="screen-header-text">
+            <h1 class="screen-title">Saved Commutes</h1>
+            <p class="muted screen-sub">Available offline — tap any route to view stages &amp; fares</p>
+          </div>
+        </div>
+        <div id="saved-list" class="results-list"></div>
+      </section>
+
+      <!-- ==================== SCREEN 5: SUGGEST MISSING ROUTE ==================== -->
+      <section class="app-screen" id="screen-suggest" hidden>
+        <div class="screen-header">
+          <div class="screen-header-text">
+            <h1 class="screen-title">Suggest a Route</h1>
+            <p class="muted screen-sub">Help commuters by adding a missing stage, sacco, or corridor</p>
+          </div>
+        </div>
+
+        <form class="card form-card" id="suggest-form">
+          <div class="field-group">
+            <label for="suggest-from" class="field-label">From Stage / Town</label>
+            <input type="text" id="suggest-from" class="text-input" placeholder="e.g. Kikuyu Town" required />
+          </div>
+          <div class="field-group">
+            <label for="suggest-to" class="field-label">To Stage / Town</label>
+            <input type="text" id="suggest-to" class="text-input" placeholder="e.g. CBD – Odeon" required />
+          </div>
+          <div class="field-group">
+            <label for="suggest-vehicle-type" class="field-label">Transport Type</label>
+            <select id="suggest-vehicle-type" class="text-input">
+              <option value="matatu">Matatu / Bus / Shuttle</option>
+              <option value="boda">Boda Boda (Motorcycle)</option>
+            </select>
+          </div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="suggest-sacco" class="field-label">Route No / Sacco</label>
+              <input type="text" id="suggest-sacco" class="text-input" list="kenya-saccos-datalist" placeholder="e.g. 105 Super Metro or Boda" required />
+              <datalist id="kenya-saccos-datalist"></datalist>
+            </div>
+            <div class="field-group">
+              <label for="suggest-fare" class="field-label">Normal Fare (KES)</label>
+              <input type="number" id="suggest-fare" class="text-input" min="10" max="2500" placeholder="80" required />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="suggest-landmark" class="field-label">Boarding Landmark</label>
+            <input type="text" id="suggest-landmark" class="text-input" placeholder="e.g. Outside Quickmart bus bay" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Submit Route Suggestion</button>
+        </form>
+
+        <div class="card pending-card">
+          <h2 class="section-heading">Your Pending Queue</h2>
+          <div id="pending-suggestions-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 6: PROFILE ==================== -->
+      <section class="app-screen" id="screen-profile" hidden>
+        <div class="card profile-brand-card">
+          <img src="./assets/logo-routes-kenya.jpg" alt="Routes Kenya" class="profile-brand-img" />
+          <div>
+            <div class="wordmark">
+              <span class="wordmark-routes">Routes</span><span class="wordmark-kenya"> Kenya</span>
+            </div>
+            <p class="muted">No account needed · Saved locally on this device</p>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <strong id="stat-saved">0</strong>
+            <span>Saved</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-reports">0</strong>
+            <span>Reports</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-suggestions">0</strong>
+            <span>Suggestions</span>
+          </div>
+        </div>
+
+        <form class="card form-card" id="profile-form">
+          <h2 class="section-heading">Commuter Setup</h2>
+          <div class="field-group">
+            <label for="profile-name-input" class="field-label">Display Name</label>
+            <input type="text" id="profile-name-input" class="text-input" maxlength="40" value="Commuter" />
+          </div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="profile-home-select" class="field-label">Home Stage</label>
+              <select id="profile-home-select" class="text-input"></select>
+            </div>
+            <div class="field-group">
+              <label for="profile-work-select" class="field-label">Work Stage</label>
+              <select id="profile-work-select" class="text-input"></select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-secondary btn-block">Save Commuter Profile</button>
+
+          <div class="profile-commute-actions">
+            <button type="button" class="btn btn-primary" id="profile-commute-btn">Home → Work: Find Matatu</button>
+            <button type="button" class="btn btn-secondary" id="profile-reverse-btn" title="Work to Home">⇄ Reverse</button>
+          </div>
+        </form>
+
+        <div class="profile-links-row">
+          <button type="button" class="btn btn-secondary" id="profile-open-settings">Settings</button>
+          <button type="button" class="btn btn-secondary" id="profile-open-notifications">Notifications</button>
+        </div>
+
+        <div class="card">
+          <h2 class="section-heading">Recent Activity</h2>
+          <ul class="activity-feed" id="profile-activity-feed"></ul>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 7: SETTINGS ==================== -->
+      <section class="app-screen" id="screen-settings" hidden>
+        <div class="screen-header">
+          <button type="button" class="back-btn" id="settings-back-btn">← Back</button>
+          <div class="screen-header-text">
+            <h1 class="screen-title">Settings</h1>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <div class="setting-group">
+            <span class="field-label">Appearance</span>
+            <div class="segmented-control">
+              <button type="button" class="seg-btn" data-setting-theme="light">Light</button>
+              <button type="button" class="seg-btn" data-setting-theme="dark">Dark</button>
+              <button type="button" class="seg-btn" data-setting-theme="system">System</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <span class="field-label">Default Travel Condition</span>
+            <div class="segmented-control">
+              <button type="button" class="seg-btn" data-setting-condition="offPeak">Off-Peak</button>
+              <button type="button" class="seg-btn" data-setting-condition="peak">Peak</button>
+              <button type="button" class="seg-btn" data-setting-condition="rain">Rain / Night</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <span class="field-label">Default Route Sort</span>
+            <div class="segmented-control">
+              <button type="button" class="seg-btn" data-setting-sort="cheapest">Cheapest first</button>
+              <button type="button" class="seg-btn" data-setting-sort="direct">Direct first</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Currency</strong>
+              <p class="muted">Kenyan Shilling (default)</p>
+            </div>
+            <span class="fare-pill">KES</span>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h2 class="section-heading">Local Notifications</h2>
+          <label class="toggle-row">
+            <span>
+              <strong>Fare Alerts</strong>
+              <small class="muted">Notify on fare updates &amp; saved routes</small>
+            </span>
+            <input type="checkbox" id="setting-fare-alerts" checked />
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>Rain Surge Alerts</strong>
+              <small class="muted">Notify when rain/night fares are reported</small>
+            </span>
+            <input type="checkbox" id="setting-rain-alerts" checked />
+          </label>
+          <button type="button" class="btn btn-secondary btn-block" id="send-test-notif-btn">
+            Send Test Notification
+          </button>
+        </div>
+
+        <div class="card settings-card">
+          <h2 class="section-heading">Data Tools</h2>
+          <div class="data-tools-stack">
+            <button type="button" class="btn btn-secondary btn-block" id="clear-recents-btn">Clear Recent Searches</button>
+            <button type="button" class="btn btn-secondary btn-block" id="export-data-btn">Export My Data (JSON)</button>
+            <button type="button" class="btn btn-ghost-danger btn-block" id="clear-all-data-btn">Clear All Saved Data</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 8: NOTIFICATIONS ==================== -->
+      <section class="app-screen" id="screen-notifications" hidden>
+        <div class="screen-header">
+          <button type="button" class="back-btn" id="notifications-back-btn">← Back</button>
+          <div class="screen-header-text">
+            <h1 class="screen-title">Notifications</h1>
+          </div>
+        </div>
+
+        <div class="notif-toolbar">
+          <div class="chips-scroll">
+            <button type="button" class="chip-btn active" data-notif-filter="all">All</button>
+            <button type="button" class="chip-btn" data-notif-filter="fares">Fares</button>
+            <button type="button" class="chip-btn" data-notif-filter="rain">Rain</button>
+            <button type="button" class="chip-btn" data-notif-filter="saved">Saved</button>
+            <button type="button" class="chip-btn" data-notif-filter="system">System</button>
+          </div>
+          <div class="notif-bulk-actions">
+            <button type="button" class="btn-link" id="notif-mark-all-btn">Mark all read</button>
+            <button type="button" class="btn-link-danger" id="notif-clear-all-btn">Clear all</button>
+          </div>
+        </div>
+
+        <div id="notifications-list" class="results-list"></div>
+      </section>
+
+      <!-- ==================== SCREEN 9: PIN ROUTE / FIND VEHICLES ==================== -->
+      <section class="app-screen" id="screen-pin-route" hidden>
+        <div class="screen-header">
+          <button type="button" class="back-btn" id="pin-route-back-btn" aria-label="Back">← Back</button>
+          <div class="screen-header-text">
+            <h1 class="screen-title">Pin Route · Find Vehicles</h1>
+            <p class="muted screen-sub" id="pin-route-summary">Live matatu &amp; boda boda pins across Kenya</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-chips">
+            <button type="button" class="chip-btn active" data-pin-filter="all">All</button>
+            <button type="button" class="chip-btn" data-pin-filter="matatu">Matatu / Bus</button>
+            <button type="button" class="chip-btn" data-pin-filter="boda">Boda Boda</button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="pin-use-gps-btn">My GPS</button>
+        </div>
+
+        <div class="pin-map-wrap">
+          <div id="pin-route-map" class="pin-route-map-container" aria-label="Live vehicle pin map"></div>
+          <p class="pin-map-hint muted" id="pin-map-coords-hint">
+            Tap anywhere on the map (or choose a stage below) to drop a vehicle pin.
+          </p>
+        </div>
+
+        <form class="card form-card" id="pin-vehicle-form">
+          <h2 class="section-heading">Drop a Vehicle Pin</h2>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="pin-vehicle-type" class="field-label">Vehicle Type</label>
+              <select id="pin-vehicle-type" class="text-input">
+                <option value="matatu">Matatu / Bus</option>
+                <option value="boda">Boda Boda</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="pin-status" class="field-label">Status</label>
+              <select id="pin-status" class="text-input">
+                <option value="Boarding at stage">Boarding at stage</option>
+                <option value="Moving smoothly">Moving smoothly</option>
+                <option value="In traffic">In traffic</option>
+                <option value="Full — wait next">Full — wait next</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="pin-route-label" class="field-label">Route / Sacco</label>
+              <input
+                type="text"
+                id="pin-route-label"
+                class="text-input"
+                list="kenya-saccos-datalist"
+                placeholder="e.g. 105 Super Metro"
+                required
+              />
+            </div>
+            <div class="field-group">
+              <label for="pin-stage-select" class="field-label">Stage / Location</label>
+              <select id="pin-stage-select" class="text-input"></select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="pin-direction" class="field-label">Heading Toward (Direction)</label>
+            <input
+              type="text"
+              id="pin-direction"
+              class="text-input"
+              placeholder="e.g. Toward CBD – Odeon"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Pin Vehicle Location</button>
+        </form>
+
+        <div class="pin-list-section">
+          <h2 class="section-heading">Active Vehicle Pins</h2>
+          <div id="vehicle-pins-list" class="results-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4-Tab Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="bottom-nav-btn active" data-tab="search" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <span>Search</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="saved">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <span>Saved</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="suggest">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </span>
+        <span>Suggest</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="profile">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: FARE UPDATE BOTTOM SHEET ==================== -->
+  <div class="modal-backdrop" id="fare-sheet-modal" hidden role="dialog" aria-modal="true" aria-labelledby="fare-sheet-title">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <div>
+          <h2 id="fare-sheet-title">Update Live Fare</h2>
+          <p class="muted" id="fare-sheet-sub"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="fare-sheet-modal" aria-label="Close">✕</button>
+      </div>
+
+      <form id="fare-sheet-form" class="sheet-form">
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="fare-sheet-amount" class="field-label">Actual Fare (KES)</label>
+            <input type="number" id="fare-sheet-amount" class="text-input" min="10" max="2500" step="5" required />
+          </div>
+          <div class="field-group">
+            <label for="fare-sheet-condition" class="field-label">Condition</label>
+            <select id="fare-sheet-condition" class="text-input">
+              <option value="offPeak">Off-Peak</option>
+              <option value="peak">Peak</option>
+              <option value="rain">Rain / Night</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Quick Hike / Drop</span>
+          <div class="traffic-tags">
+            <button type="button" class="chip-btn" data-fare-delta="-20">-KES 20</button>
+            <button type="button" class="chip-btn" data-fare-delta="-10">-KES 10</button>
+            <button type="button" class="chip-btn" data-fare-delta="10">+KES 10</button>
+            <button type="button" class="chip-btn" data-fare-delta="20">+KES 20</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Traffic / Stage Note (Optional)</span>
+          <div class="traffic-tags">
+            <button type="button" class="chip-btn active" data-traffic-tag="Smooth">Smooth</button>
+            <button type="button" class="chip-btn" data-traffic-tag="Heavy Traffic">Heavy Traffic</button>
+            <button type="button" class="chip-btn" data-traffic-tag="Long Queue">Long Queue</button>
+            <button type="button" class="chip-btn" data-traffic-tag="Rain Surge">Rain Surge</button>
+          </div>
+        </div>
+
+        <p class="muted sheet-note">
+          Live fares use the median of recent commuter reports (last 6h) to prevent outlier spikes. Limit: 1 report per route every 5 minutes.
+        </p>
+
+        <button type="submit" class="btn btn-primary btn-block">Submit Live Fare</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FLAG OUTDATED STAGE / FARE ==================== -->
+  <div class="modal-backdrop" id="flag-modal" hidden role="dialog" aria-modal="true" aria-labelledby="flag-modal-title">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <h2 id="flag-modal-title">Flag Outdated Stage or Fare</h2>
+        <button type="button" class="icon-btn" data-close-modal="flag-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="flag-form" class="sheet-form">
+        <div class="field-group">
+          <label for="flag-reason" class="field-label">What changed?</label>
+          <select id="flag-reason" class="text-input">
+            <option value="Boarding stage moved">Boarding stage moved</option>
+            <option value="Fare range outdated">Fare range outdated</option>
+            <option value="Sacco no longer runs this route">Sacco no longer runs this route</option>
+            <option value="Last matatu time changed">Last matatu time changed</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="flag-note" class="field-label">Details (Optional)</label>
+          <textarea id="flag-note" class="text-input" rows="3" placeholder="Tell fellow commuters the updated stage or fare…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Submit Flag</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: COVERAGE & ABOUT ==================== -->
+  <div class="modal-backdrop" id="about-drawer-modal" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="bottom-sheet about-sheet">
+      <div class="sheet-header">
+        <h2 id="about-title">About Routes Kenya</h2>
+        <button type="button" class="icon-btn" data-close-modal="about-drawer-modal" aria-label="Close">✕</button>
+      </div>
+      <img src="./assets/logo-routes-kenya.jpg" alt="Routes Kenya buses" class="about-brand-img" />
+      <p class="about-tagline"><strong>Routes Kenya</strong> — "Find your stage. Know your fare."</p>
+
+      <div class="about-block">
+        <h3>Covered Corridors + Kenya-Wide Estimator</h3>
+        <p class="muted">
+          <strong>Layer 1 (Verified):</strong> Detailed bidirectional Waiyaki Way stages plus all <strong>47 Kenyan counties</strong>, major commuter towns, <strong>60+ nationwide Saccos</strong>, inter-county trunk routes, and <strong>Boda Boda (Motorcycle)</strong> stage &amp; direct fare estimates.
+        </p>
+        <p class="muted">
+          <strong>Layer 2 (Kenya-Wide):</strong> Type any two Kenyan towns or estates (e.g. Ruiru → Thika or Nakuru → Naivasha) for instant OpenStreetMap Nominatim + OSRM road-distance fare estimates.
+        </p>
+        <p class="muted">
+          <strong>Layer 3 (Commuter Upgrade):</strong> Log the actual fare on any estimated route to immediately upgrade it to Community Verified.
+        </p>
+      </div>
+
+      <div class="about-block">
+        <h3>Median Fare Verification</h3>
+        <p class="muted">
+          Live fares use the median of recent commuter reports within the last 6 hours, rejecting outliers (&lt; KES 10 or &gt; KES 2,500) and enforcing a 5-minute per-route rate limit.
+        </p>
+      </div>
+
+      <div class="about-block">
+        <h3>Zero Login · Privacy First</h3>
+        <p class="muted">
+          No account or phone number is required. Your saved commutes, profile, settings, and fare reports are stored locally on your device.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="rk-toast" id="rk-toast" role="status" aria-live="polite"></div>
+
+  <!-- Free Leaflet JS (CDN) -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

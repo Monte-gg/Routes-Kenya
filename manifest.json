@@ -1,0 +1,18 @@
+{
+  "name": "Routes Kenya",
+  "short_name": "Routes Kenya",
+  "description": "Find your stage. Know your fare. Mobile-first Kenyan matatu stage, fare & route finder.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F4F2",
+  "theme_color": "#F26522",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./assets/logo-routes-kenya.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
