@@ -6,9 +6,13 @@
   <title>Routes Kenya — Find your stage. Know your fare.</title>
   <meta name="description" content="Routes Kenya: mobile-first Kenyan commuter stage, fare & route finder with Waiyaki Way verified routes and Kenya-wide distance fare estimates." />
   <meta name="theme-color" content="#F26522" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Routes Kenya" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/jpeg" href="./assets/logo-routes-kenya.jpg" />
-  <link rel="apple-touch-icon" href="./assets/logo-routes-kenya.jpg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
 
   <!-- Apply saved theme before first paint so theme survives reloads without flash -->
   <script>
@@ -147,6 +151,18 @@
         <div class="home-chips-section">
           <h2 class="section-heading">Popular Trips</h2>
           <div class="chips-scroll" id="quick-chips"></div>
+        </div>
+
+        <!-- Download Standalone App Banner (hidden when already installed) -->
+        <div class="card install-app-card" id="install-app-card">
+          <div class="install-app-info">
+            <img src="./assets/icon-192.png" alt="Routes Kenya app icon" class="install-app-icon" />
+            <div>
+              <strong>Download Routes Kenya App</strong>
+              <p class="muted">Install on Android or iOS for full-screen app mode with no browser bar &amp; offline access.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="home-install-btn">Download App</button>
         </div>
 
         <!-- Live Market Fare Pulse (Hikes & Falls) -->
@@ -448,6 +464,14 @@
         </div>
 
         <div class="card settings-card">
+          <h2 class="section-heading">Install Standalone App</h2>
+          <p class="muted" id="settings-install-status" style="margin:0;font-size:0.84rem;">
+            Install Routes Kenya on your Android or iPhone home screen so it runs as a dedicated standalone app without browser bars.
+          </p>
+          <button type="button" class="btn btn-primary btn-block" id="settings-install-btn">Download App (Android / iOS)</button>
+        </div>
+
+        <div class="card settings-card">
           <h2 class="section-heading">Data Tools</h2>
           <div class="data-tools-stack">
             <button type="button" class="btn btn-secondary btn-block" id="clear-recents-btn">Clear Recent Searches</button>
@@ -714,6 +738,50 @@
         <p class="muted">
           No account or phone number is required. Your saved commutes, profile, settings, and fare reports are stored locally on your device.
         </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DOWNLOAD / INSTALL STANDALONE APP ==================== -->
+  <div class="modal-backdrop" id="install-app-modal" hidden role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <div>
+          <h2 id="install-modal-title">Download Routes Kenya App</h2>
+          <p class="muted">Runs full-screen as a standalone app (no browser address bar)</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="install-app-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="install-modal-hero">
+        <img src="./assets/icon-192.png" alt="Routes Kenya app icon" class="install-modal-icon" />
+        <div>
+          <strong>Routes Kenya</strong>
+          <p class="muted">Android &amp; iOS Standalone App · Works Offline</p>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" id="modal-native-install-btn" hidden>
+        Install App Now
+      </button>
+
+      <div class="install-steps-box" id="install-ios-steps">
+        <h3>iPhone / iPad (iOS Safari)</h3>
+        <ol class="install-steps-list">
+          <li>Open this link in <strong>Safari</strong>.</li>
+          <li>Tap the <strong>Share</strong> button at the bottom of Safari.</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+          <li>Launch <strong>Routes Kenya</strong> from your Home Screen — it opens full-screen without Safari.</li>
+        </ol>
+      </div>
+
+      <div class="install-steps-box" id="install-android-steps">
+        <h3>Android (Chrome / Edge / Brave)</h3>
+        <ol class="install-steps-list">
+          <li>Tap <strong>Install App Now</strong> above if shown, or tap the <strong>3-dot menu</strong> in the top-right corner.</li>
+          <li>Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong> → <strong>Install</strong>).</li>
+          <li>Open <strong>Routes Kenya</strong> from your app drawer — it launches as a standalone Android app with no browser bar.</li>
+        </ol>
       </div>
     </div>
   </div>

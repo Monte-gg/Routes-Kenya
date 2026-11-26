@@ -1,6 +1,6 @@
 // Routes Kenya — Cache-First Service Worker for Offline Commuter Reliability
 
-const CACHE_NAME = 'routes-kenya-v7';
+const CACHE_NAME = 'routes-kenya-v8';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,9 @@ const PRECACHE_ASSETS = [
   './js/ui.js',
   './js/app.js',
   './assets/logo-routes-kenya.jpg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {

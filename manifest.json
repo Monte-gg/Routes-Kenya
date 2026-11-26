@@ -1,18 +1,54 @@
 {
+  "id": "./",
   "name": "Routes Kenya",
   "short_name": "Routes Kenya",
-  "description": "Find your stage. Know your fare. Mobile-first Kenyan matatu stage, fare & route finder.",
-  "start_url": "./index.html",
+  "description": "Find your stage. Know your fare. Mobile-first Kenyan matatu, bus, and boda boda finder across all 47 counties.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#F4F4F2",
   "theme_color": "#F26522",
-  "orientation": "portrait",
+  "orientation": "portrait-primary",
+  "categories": ["navigation", "travel", "utilities"],
   "icons": [
     {
-      "src": "./assets/logo-routes-kenya.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pin Route & Find Vehicles",
+      "short_name": "Pin Map",
+      "url": "./?tab=pin-route",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Saved Commutes",
+      "short_name": "Saved",
+      "url": "./?tab=saved",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
