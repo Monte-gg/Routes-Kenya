@@ -1130,17 +1130,12 @@ function syncUpdatedCardInResults(updatedCard) {
 // ---------------------------------------------------------------------------
 // PWA Service Worker & Standalone App Install (Android + iOS)
 // ---------------------------------------------------------------------------
-let deferredInstallPrompt = null;
-
 function isStandaloneApp() {
   return (
+    Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
     window.navigator.standalone === true
   );
-}
-
-function isIOSDevice() {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 }
 
 function updateInstallUI() {
@@ -1148,79 +1143,25 @@ function updateInstallUI() {
   const homeCard = document.getElementById('install-app-card');
   const settingsBtn = document.getElementById('settings-install-btn');
   const settingsStatus = document.getElementById('settings-install-status');
-  const modalNativeBtn = document.getElementById('modal-native-install-btn');
-  const iosBox = document.getElementById('install-ios-steps');
-  const androidBox = document.getElementById('install-android-steps');
 
   if (homeCard) homeCard.hidden = installed;
-
-  if (settingsBtn) {
-    settingsBtn.hidden = installed;
-    settingsBtn.textContent = deferredInstallPrompt
-      ? 'Install Routes Kenya App'
-      : 'Download App (Android / iOS)';
-  }
+  if (settingsBtn) settingsBtn.hidden = installed;
   if (settingsStatus && installed) {
     settingsStatus.textContent = 'Routes Kenya is installed and running in standalone app mode.';
   }
-  if (modalNativeBtn) {
-    modalNativeBtn.hidden = !deferredInstallPrompt;
-  }
-  if (iosBox && androidBox) {
-    if (isIOSDevice()) {
-      iosBox.hidden = false;
-      androidBox.hidden = true;
-    } else if (deferredInstallPrompt) {
-      iosBox.hidden = true;
-      androidBox.hidden = false;
-    } else {
-      iosBox.hidden = false;
-      androidBox.hidden = false;
-    }
-  }
 }
 
-async function triggerAppDownload() {
+function triggerAppDownload() {
   if (isStandaloneApp()) {
     showToast('Routes Kenya is already installed as an app.');
     return;
   }
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    try {
-      const choice = await deferredInstallPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        showToast('Installing Routes Kenya app…');
-      }
-    } catch {
-      // ignore
-    }
-    deferredInstallPrompt = null;
-    updateInstallUI();
-    closeOverlay('install-app-modal');
-    return;
-  }
-  updateInstallUI();
   openOverlay('install-app-modal');
 }
 
 function wireInstallEvents() {
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    updateInstallUI();
-  });
-
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    updateInstallUI();
-    closeOverlay('install-app-modal');
-    showToast('Routes Kenya app installed! Open it from your Home Screen.');
-  });
-
   document.getElementById('home-install-btn')?.addEventListener('click', triggerAppDownload);
   document.getElementById('settings-install-btn')?.addEventListener('click', triggerAppDownload);
-  document.getElementById('modal-native-install-btn')?.addEventListener('click', triggerAppDownload);
 }
 
 function registerServiceWorker() {

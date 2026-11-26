@@ -153,13 +153,13 @@
           <div class="chips-scroll" id="quick-chips"></div>
         </div>
 
-        <!-- Download Standalone App Banner (hidden when already installed) -->
+        <!-- Download Native App Banner (hidden when already running inside installed app) -->
         <div class="card install-app-card" id="install-app-card">
           <div class="install-app-info">
             <img src="./assets/icon-192.png" alt="Routes Kenya app icon" class="install-app-icon" />
             <div>
               <strong>Download Routes Kenya App</strong>
-              <p class="muted">Install on Android or iOS for full-screen app mode with no browser bar &amp; offline access.</p>
+              <p class="muted">Get the standalone native Android APK (independent app, not Chrome) or iOS setup.</p>
             </div>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="home-install-btn">Download App</button>
@@ -757,30 +757,33 @@
         <img src="./assets/icon-192.png" alt="Routes Kenya app icon" class="install-modal-icon" />
         <div>
           <strong>Routes Kenya</strong>
-          <p class="muted">Android &amp; iOS Standalone App · Works Offline</p>
+          <p class="muted">Standalone Native App (com.routeskenya.app) · Not Chrome</p>
         </div>
       </div>
 
-      <button type="button" class="btn btn-primary btn-block" id="modal-native-install-btn" hidden>
-        Install App Now
-      </button>
+      <a
+        href="https://github.com/Monte-gg/Routes-Kenya/releases/latest/download/Routes-Kenya.apk"
+        class="btn btn-primary btn-block"
+        id="modal-apk-download-btn"
+        style="text-decoration:none;margin-bottom:10px;"
+      >
+        Download Android APK (Routes-Kenya.apk)
+      </a>
 
-      <div class="install-steps-box" id="install-ios-steps">
-        <h3>iPhone / iPad (iOS Safari)</h3>
+      <div class="install-steps-box" id="install-android-steps">
+        <h3>Android (Native APK — Not Chrome)</h3>
         <ol class="install-steps-list">
-          <li>Open this link in <strong>Safari</strong>.</li>
-          <li>Tap the <strong>Share</strong> button at the bottom of Safari.</li>
-          <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
-          <li>Launch <strong>Routes Kenya</strong> from your Home Screen — it opens full-screen without Safari.</li>
+          <li>Tap <strong>Download Android APK</strong> above to download <code>Routes-Kenya.apk</code>.</li>
+          <li>Open the downloaded file and tap <strong>Install</strong> (allow "Install unknown apps" if prompted).</li>
+          <li>Open <strong>Routes Kenya</strong> from your app drawer — it runs as its own native Android app, not inside Chrome.</li>
         </ol>
       </div>
 
-      <div class="install-steps-box" id="install-android-steps">
-        <h3>Android (Chrome / Edge / Brave)</h3>
+      <div class="install-steps-box" id="install-ios-steps">
+        <h3>iPhone / iPad (iOS)</h3>
         <ol class="install-steps-list">
-          <li>Tap <strong>Install App Now</strong> above if shown, or tap the <strong>3-dot menu</strong> in the top-right corner.</li>
-          <li>Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong> → <strong>Install</strong>).</li>
-          <li>Open <strong>Routes Kenya</strong> from your app drawer — it launches as a standalone Android app with no browser bar.</li>
+          <li>Apple does not allow direct <code>.ipa</code> downloads outside the App Store; the native Capacitor iOS project is included in the repo for Xcode/TestFlight publishing.</li>
+          <li>For instant full-screen use today: open in <strong>Safari</strong> → tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</li>
         </ol>
       </div>
     </div>

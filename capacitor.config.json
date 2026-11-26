@@ -1,0 +1,14 @@
+{
+  "appId": "com.routeskenya.app",
+  "appName": "Routes Kenya",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#F4F4F2",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#F4F4F2"
+  }
+}

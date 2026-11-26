@@ -1,0 +1,18 @@
+{
+  "name": "routes-kenya",
+  "version": "1.0.0",
+  "description": "Routes Kenya — Native Android & iOS App (Capacitor) + Web App",
+  "private": true,
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.js",
+    "android:init": "npm run prepare:www && npx cap add android",
+    "ios:init": "npm run prepare:www && npx cap add ios",
+    "sync": "npm run prepare:www && npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  }
+}

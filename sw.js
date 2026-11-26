@@ -1,6 +1,6 @@
 // Routes Kenya — Cache-First Service Worker for Offline Commuter Reliability
 
-const CACHE_NAME = 'routes-kenya-v8';
+const CACHE_NAME = 'routes-kenya-v9';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
